@@ -8,7 +8,7 @@ import json
 import os
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_groq import ChatGroq
-from langchain_community.tools.tavily_search import TavilySearchResults
+from langchain_tavily import TavilySearch
 from langgraph.graph import StateGraph, START, END
 from typing import TypedDict, List
 from dotenv import load_dotenv
@@ -26,8 +26,8 @@ class ResearchState(TypedDict):
     sources: List
 
 # Tools and LLM
-search_tool = TavilySearchResults(max_results=3)
-llm = ChatGroq(model="llama-3.3-70b-versatile")
+search_tool = TavilySearch(max_results=3)
+llm = ChatGroq(model="openai/gpt-oss-120b")
 
 # Nodes
 def search_node(state: ResearchState) -> ResearchState:
