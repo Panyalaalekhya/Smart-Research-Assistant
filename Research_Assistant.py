@@ -1,7 +1,7 @@
 from typing import TypedDict, List
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_groq import ChatGroq
-from langchain_community.tools.tavily_search import TavilySearchResults
+from langchain_tavily import TavilySearch
 from langgraph.graph import StateGraph, START, END
 from dotenv import load_dotenv
 
@@ -18,19 +18,30 @@ class ResearchState(TypedDict):
     sources: List
 
 # Tools
-search_tool = TavilySearchResults(max_results=3)
+search_tool = TavilySearch(max_results=3)
 
 # LLM
-llm = ChatGroq(model="llama-3.3-70b-versatile")
+llm = ChatGroq(model="openai/gpt-oss-120b")
 
 # Node 1 - Search the web
 def search_node(state: ResearchState) -> ResearchState:
     query = state["query"]
     print(f"\nSearching for: {query}")
-    results = search_tool.invoke(query +  " detailed explanation 2026")
-    sources = [r["url"] for r in results]
+    raw_results = search_tool.invoke({"query": query + " detailed explanation 2026"})
+
+    if isinstance(raw_results, dict):
+        items = raw_results.get("results", [])
+    elif isinstance(raw_results, list):
+        items = raw_results
+    else:
+        items = []
+
+    sources = [r["url"] for r in items if isinstance(r, dict) and r.get("url")]
     state["sources"] = sources
-    research_data = "\n".join([r["content"] for r in results])
+
+    research_data = "\n".join(
+        [r.get("content", "") for r in items if isinstance(r, dict)]
+    )
     state["research_data"] = research_data
     state["attempts"] = state.get("attempts", 0) + 1
     return state
