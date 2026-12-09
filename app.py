@@ -32,9 +32,20 @@ llm = ChatGroq(model="openai/gpt-oss-120b")
 # Nodes
 def search_node(state: ResearchState) -> ResearchState:
     query = state["query"]
-    results = search_tool.invoke(query + " detailed explanation 2026")
-    research_data = "\n".join([r["content"] for r in results])
-    sources = [r["url"] for r in results]
+    raw_results = search_tool.invoke({"query": query + " detailed explanation 2026"})
+
+    if isinstance(raw_results, dict):
+        items = raw_results.get("results", [])
+    elif isinstance(raw_results, list):
+        items = raw_results
+    else:
+        items = []
+
+    research_data = "\n".join(
+        [r.get("content", "") for r in items if isinstance(r, dict)]
+    )
+    sources = [r["url"] for r in items if isinstance(r, dict) and r.get("url")]
+
     state["research_data"] = research_data
     state["sources"] = sources
     state["attempts"] = state.get("attempts", 0) + 1
