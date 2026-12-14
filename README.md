@@ -1,6 +1,7 @@
 # Smart-Research-Assistant
-A Smart Research Assistant built with LangGraph, Groq and Tavily
+🚀 Live Demo: https://smart-research-assistant-hk2kxesifbxayhfzwugvmb.streamlit.app/
 
+An AI-powered research assistant built using Streamlit, LangGraph, Groq AI, and Tavily Search
 ## Features
 - Real-time web search using Tavily
 - AI-powered answers using Groq's Llama model
