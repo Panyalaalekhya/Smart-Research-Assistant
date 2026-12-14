@@ -1,0 +1,28 @@
+name: Dependabot Auto Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Enable auto-merge for minor and patch updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$UPDATE_TYPE" == *"major"* ]]; then
+            echo "Major update requires manual review."
+            exit 0
+          fi
+
+          gh pr merge "$PR_URL" --auto --squash
